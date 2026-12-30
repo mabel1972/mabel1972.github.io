@@ -167,8 +167,8 @@
       const topic = val("topic") || "Consulta general";
       const data = {
         name: val("name"), email: val("email"), phone: val("phone"), company: val("company"),
-        topic, message: val("message"), privacy: true, _honey: "",
-        _subject: "Nueva consulta web · " + topic, _template: "table", _captcha: "false", _replyto: val("email"),
+        topic, message: val("message"), privacy: "sí",
+        access_key: form.dataset.formKey || "", subject: "Nueva consulta web · " + topic, from_name: "Web Solsona Consultoría", replyto: val("email"), botcheck: "",
       };
 
       // Plan B: abrir el correo del usuario con el mensaje ya escrito
