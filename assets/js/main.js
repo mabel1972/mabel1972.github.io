@@ -203,11 +203,13 @@
           show("error", json.message || "Demasiados envíos seguidos. Inténtalo de nuevo en unos minutos.");
         } else if (res.status === 422) {
           show("error", "Revisa los datos del formulario: alguno no es válido.");
+        } else if (json.message && /activat/i.test(json.message)) {
+          show("error", "El formulario está pendiente de activar: revisa el correo de " + emailTo + " (también «no deseado») y pulsa «Activate Form» en el mensaje de FormSubmit. Después vuelve a enviarlo.");
         } else {
-          show("error", fallback);
+          show("error", fallback + (json.message ? `<br><small>Detalle: ${String(json.message).replace(/[<>&]/g, "")} (código ${res.status})</small>` : `<br><small>Código ${res.status}</small>`));
         }
       } catch (err) {
-        show("error", fallback);
+        show("error", fallback + `<br><small>Detalle: ${err.name === "AbortError" ? "el servicio de envío no respondió a tiempo" : "no se pudo conectar con el servicio de envío"}</small>`);
       } finally {
         submit.disabled = false;
         submit.innerHTML = label;
