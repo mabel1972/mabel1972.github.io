@@ -181,11 +181,19 @@
       const label = submit.innerHTML;
       submit.textContent = "Enviando…";
       try {
+        // Envío "simple" (sin JSON) para evitar la comprobación previa CORS, que es lenta;
+        // si en 25 s no hay respuesta, se ofrece el plan B del correo.
+        const body = new URLSearchParams();
+        Object.entries(data).forEach(([k, v]) => body.append(k, String(v)));
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 25000);
+        submit.textContent = "Enviando… (puede tardar unos segundos)";
         const res = await fetch(form.getAttribute("action"), {
           method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(data),
-        });
+          headers: { Accept: "application/json" },
+          body,
+          signal: ctrl.signal,
+        }).finally(() => clearTimeout(timer));
         const json = await res.json().catch(() => ({}));
         if (res.ok && (json.ok === true || json.success === true || json.success === "true")) {
           form.reset();
