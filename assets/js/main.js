@@ -168,6 +168,7 @@
       const data = {
         name: val("name"), email: val("email"), phone: val("phone"), company: val("company"),
         topic, message: val("message"), privacy: true, _honey: "",
+        _subject: "Nueva consulta web · " + topic, _template: "table", _captcha: "false", _replyto: val("email"),
       };
 
       // Plan B: abrir el correo del usuario con el mensaje ya escrito
@@ -186,7 +187,7 @@
           body: JSON.stringify(data),
         });
         const json = await res.json().catch(() => ({}));
-        if (res.ok && json.ok) {
+        if (res.ok && (json.ok === true || json.success === true || json.success === "true")) {
           form.reset();
           $$("[aria-invalid]", form).forEach((el) => el.setAttribute("aria-invalid", "false"));
           show("ok", "¡Gracias! He recibido tu mensaje y te responderé lo antes posible.");
